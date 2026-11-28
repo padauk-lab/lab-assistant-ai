@@ -1,6 +1,6 @@
 import pytest
 
-from rag import embed
+from rag import config, embed
 from rag.search import search
 
 
@@ -32,7 +32,7 @@ class FakeConn:
 
 @pytest.fixture
 def fake_embedding(monkeypatch):
-    monkeypatch.setattr("rag.search.embed_query", lambda q: [0.5] * 768)
+    monkeypatch.setattr("rag.search.embed_query", lambda q: [0.5] * config.EMBED_DIMENSIONS)
 
 
 def test_search_returns_agreed_format(fake_embedding):
@@ -65,14 +65,14 @@ def test_bad_k_raises(fake_embedding):
         search("question", k=0, conn=FakeConn([]))
 
 
-def test_query_and_documents_get_nomic_prefixes(monkeypatch):
+def test_query_and_documents_are_sent_without_prefixes(monkeypatch):
     seen = []
 
     def fake_embed(texts):
         seen.extend(texts)
-        return [[0.0] * 768 for _ in texts]
+        return [[0.0] * config.EMBED_DIMENSIONS for _ in texts]
 
     monkeypatch.setattr(embed, "_embed", fake_embed)
     embed.embed_query("lab hours?")
-    embed.embed_documents(["chunk"])
-    assert seen == ["search_query: lab hours?", "search_document: chunk"]
+    embed.embed_documents(["chunk", "研究室の規則"])
+    assert seen == ["lab hours?", "chunk", "研究室の規則"]

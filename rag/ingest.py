@@ -50,9 +50,7 @@ def load_pages(path: Path) -> list[tuple[int | None, str]]:
     raise ValueError(f"Unsupported file type: {path.name} (use .pdf, .txt or .md)")
 
 
-def chunk_file(
-    path: Path, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP
-) -> list[dict]:
+def chunk_file(path: Path, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[dict]:
     """Split a file into chunks with metadata: text, source (file name), page, chunk_index."""
     chunks = []
     for page, page_text in load_pages(path):

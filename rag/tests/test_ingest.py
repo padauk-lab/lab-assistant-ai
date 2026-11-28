@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from rag import config
 from rag.ingest import chunk_file, chunk_text, ingest_file, load_pages
 
 FAKE_TXT = Path(__file__).with_name("fake_lab_rules.txt")
@@ -32,7 +33,9 @@ def make_pdf(path: Path, pages: list[str]) -> None:
     xref = len(out)
     out += f"xref\n0 {len(objects) + 1}\n0000000000 65535 f \n".encode()
     out += "".join(f"{o:010d} 00000 n \n" for o in offsets).encode()
-    out += f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    out += (
+        f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    )
     path.write_bytes(out)
 
 
@@ -122,7 +125,7 @@ class FakeConn:
 
 def test_ingest_replaces_old_chunks_and_stores_vectors(monkeypatch):
     monkeypatch.setattr(
-        "rag.embed.embed_documents", lambda texts: [[0.1] * 768 for _ in texts]
+        "rag.embed.embed_documents", lambda texts: [[0.1] * config.EMBED_DIMENSIONS for _ in texts]
     )
     conn = FakeConn()
     count = ingest_file(FAKE_TXT, conn)
@@ -134,4 +137,4 @@ def test_ingest_replaces_old_chunks_and_stores_vectors(monkeypatch):
     assert len(rows) == count > 0
     source, page, index, text, vector = rows[0]
     assert (source, page, index) == ("fake_lab_rules.txt", None, 0)
-    assert len(vector) == 768
+    assert len(vector) == config.EMBED_DIMENSIONS

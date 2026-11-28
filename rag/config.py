@@ -6,8 +6,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DEFAULT_EMBED_MODEL = "nomic-embed-text"
-EMBED_DIMENSIONS = 768  # must match vector(768) in rag/schema.sql
+DEFAULT_EMBED_MODEL = "bge-m3"
+EMBED_DIMENSIONS = 1024  # must match vector(1024) in rag/schema.sql
 
 
 def database_url() -> str:

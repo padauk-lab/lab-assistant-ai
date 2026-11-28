@@ -9,24 +9,27 @@ Retrieval: turns school guidelines, policies, timetables and library PDFs into s
 1. **Ingest** (`ingest.py`): reads a `.pdf`, `.txt` or `.md` file page by page and splits it into
    chunks of 500 characters with 50 characters of overlap. Each chunk keeps its source file name
    and page number.
-2. **Embed** (`embed.py`): turns each chunk into a 768-number vector with the local Ollama model
-   **`nomic-embed-text`**. Nothing leaves your machine.
+2. **Embed** (`embed.py`): turns each chunk into a 1024-number vector with the local Ollama model
+   **`bge-m3`**. Nothing leaves your machine.
 3. **Store** (`db.py`, `schema.sql`): saves chunks, metadata and vectors in the `rag_chunks` table
    (Postgres + pgvector). The table and the `vector` extension are created automatically.
 4. **Search** (`search.py`): embeds the question and returns the closest chunks by cosine
    similarity.
 
-### Why nomic-embed-text
+### Why bge-m3
 
-Small (about 270 MB), runs fast on a laptop CPU, handles long chunks, and is one of the most used
-Ollama embedding models. It gives 768-dimension vectors, which is what `schema.sql` expects.
-Changing to a model with a different size means dropping the table and ingesting again.
+Our school PDFs are in Japanese, but lab questions are usually asked in English. `bge-m3` is
+multilingual and places text with the same meaning close together across languages, so an English
+question can find the right Japanese chunk. It needs no task prefixes, runs locally in Ollama
+(about 1.2 GB), and gives 1024-dimension vectors, which is what `schema.sql` expects.
+Changing to a model with a different size means dropping the table and ingesting again (see
+below).
 
 ## Setup (once)
 
 ```bash
 uv sync                          # installs the rag libraries too
-ollama pull nomic-embed-text     # the embedding model
+ollama pull bge-m3               # the embedding model
 docker compose up -d db          # local Postgres with pgvector
 ```
 
@@ -35,7 +38,7 @@ In `.env`:
 ```
 DATABASE_URL=postgresql://lab:change_me_local_only@localhost:5432/lab_assistant
 OLLAMA_HOST=http://localhost:11434
-OLLAMA_EMBED_MODEL=              # empty means nomic-embed-text
+OLLAMA_EMBED_MODEL=              # empty means bge-m3
 ```
 
 Use the same password as `POSTGRES_PASSWORD` in your `.env`.
@@ -50,6 +53,16 @@ uv run python -m rag.ingest rag/data/lab-guidelines.pdf rag/data/timetable.pdf
 ```
 
 Ingesting the same file again replaces its old chunks, so it is safe to re-run.
+
+### Switching embedding models (for example from the old 768-size table)
+
+The vector size is fixed in the table, so after changing models drop the table and ingest again.
+The next ingest recreates it from `schema.sql`:
+
+```bash
+docker compose exec db psql -U lab -d lab_assistant -c "DROP TABLE IF EXISTS rag_chunks;"
+uv run python -m rag.ingest rag/data/*.pdf
+```
 
 ## Search
 

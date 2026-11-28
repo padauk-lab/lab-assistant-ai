@@ -1,6 +1,6 @@
 -- Table for RAG chunks. Created automatically by `python -m rag.ingest`, or run by hand:
 --   psql "$DATABASE_URL" -f rag/schema.sql
--- vector(768) matches nomic-embed-text. Changing the embedding model to one with a
+-- vector(1024) matches bge-m3. Changing the embedding model to one with a
 -- different size means dropping this table and ingesting again.
 CREATE EXTENSION IF NOT EXISTS vector;
 
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS rag_chunks (
     page        INTEGER,
     chunk_index INTEGER NOT NULL,
     text        TEXT NOT NULL,
-    embedding   vector(768) NOT NULL,
+    embedding   vector(1024) NOT NULL,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
