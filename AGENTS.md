@@ -31,6 +31,7 @@ uv add --group <area> <package>      # add a dependency (area: backend, frontend
 - Real student data lives only in the live database, never in this repo. The repo is public, so code, tests and examples use fake data from `db/seed/`.
 - Never send student data to a cloud LLM API. Use a local model (currently Ollama), or pseudonymize first (S01, S02 and so on).
 - Do not name a Python package after a standard library module (that is why the email job lives in `digest/`, not `email/`).
+- Do not add AI attribution to commits, PR descriptions or files (no `Co-Authored-By` AI trailers, no "Generated with" footers).
 - Keep pull requests small and focused. Moving files goes in its own pull request with no code changes.
 - After finishing a big piece of work, add a progress report to `reports/` using `reports/TEMPLATE.md`.
 

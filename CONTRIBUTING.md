@@ -40,6 +40,7 @@ Not: `update`, `fix`, `asdf`.
 - Every feature comes with tests in a `tests/` folder next to the code
 - Add libraries with `uv add --group <area> <package>`, never `pip install`. Commit the updated `uv.lock`
 - Secrets only in `.env`, read with environment variables. New variable names go in `.env.example`
+- No AI attribution in commits, PRs or files (no `Co-Authored-By` AI lines, no "Generated with" footers). Using AI tools is fine; turn off their attribution setting
 - No real student data in the repo, ever. Use fake data from `db/seed/`
 - Student data never goes to a cloud LLM API. Use the local model or pseudonymize first
 
