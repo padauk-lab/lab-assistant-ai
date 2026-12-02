@@ -8,7 +8,7 @@ services:
     image: pgvector/pgvector:pg17
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lab}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab_local_only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_local_only}
       POSTGRES_DB: ${POSTGRES_DB:-lab_assistant}
     ports:
       - "127.0.0.1:5432:5432"
@@ -28,7 +28,7 @@ services:
       - path: .env
         required: false
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-lab}:${POSTGRES_PASSWORD:-lab_local_only}@db:5432/${POSTGRES_DB:-lab_assistant}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lab}:${POSTGRES_PASSWORD:-change_me_local_only}@db:5432/${POSTGRES_DB:-lab_assistant}
       OLLAMA_HOST: http://host.docker.internal:11434
     extra_hosts:
       - "host.docker.internal:host-gateway"

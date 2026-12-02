@@ -70,6 +70,6 @@ If both pass, you are ready. Read [`CONTRIBUTING.md`](../CONTRIBUTING.md) before
 | `docker: command not found` in Ubuntu | Docker Desktop, Settings, Resources, WSL integration, turn on Ubuntu, then restart the terminal |
 | `port is already allocated` | Something else uses port 5432, 8000 or 8501. Stop it, or run `docker compose down` first |
 | `uv: command not found` | Close and reopen the terminal after installing uv |
-| Containers cannot reach Ollama | Make sure Ollama is running. If it still fails, set the environment variable `OLLAMA_HOST=0.0.0.0` for Ollama and restart it |
+| Containers cannot reach Ollama | Make sure Ollama is running. Keep Ollama on its default address (127.0.0.1). Do NOT set `OLLAMA_HOST=0.0.0.0` on school or public Wi-Fi: it lets anyone on the network use your Ollama. If you really need it, only on a private network, and block port 11434 in your firewall |
 | First `pre-commit` run is slow | Normal. It downloads the check tools once, then it is fast |
 | Commit blocked by `gitleaks` | You tried to commit a secret. Move it to `.env` and use an environment variable instead |

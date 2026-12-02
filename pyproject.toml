@@ -41,3 +41,4 @@ select = ["E", "F", "I", "B", "UP", "S"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["backend", "frontend", "rag", "llm", "digest", "qa", "library"]
+addopts = "--import-mode=importlib"
