@@ -1,5 +1,4 @@
 import streamlit as st
-
 from fake_data import QUESTIONS
 
 st.set_page_config(page_title="Q&A", layout="wide")

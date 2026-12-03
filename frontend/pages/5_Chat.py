@@ -12,18 +12,14 @@ for message in st.session_state.messages:
         st.write(message["content"])
 
 if prompt := st.chat_input("Ask a question"):
-    st.session_state.messages.append(
-        {"role": "user", "content": prompt}
-    )
+    st.session_state.messages.append({"role": "user", "content": prompt})
 
     with st.chat_message("user"):
         st.write(prompt)
 
     response = "Chat coming soon"
 
-    st.session_state.messages.append(
-        {"role": "assistant", "content": response}
-    )
+    st.session_state.messages.append({"role": "assistant", "content": response})
 
     with st.chat_message("assistant"):
         st.write(response)
