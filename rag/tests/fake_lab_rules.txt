@@ -1,0 +1,10 @@
+Fake Lab Rules (test data only, not a real document)
+
+1. The fake lab is open from 9:00 to 18:00 on weekdays. Test Student 1 has the spare key.
+2. Always book the 3D printer in the shared calendar at least one day before you use it.
+3. Food and drinks are not allowed near the soldering station or the oscilloscopes.
+4. The weekly lab meeting is every Monday at 10:00 in the small meeting room.
+5. Return borrowed sensors to the blue box on the second shelf before you go home.
+6. If a device breaks, write it in the equipment log and tell the lab manager the same day.
+7. Back up your experiment data to the shared drive every Friday afternoon.
+8. Visitors must sign the visitor sheet at the door and wear a name badge.
