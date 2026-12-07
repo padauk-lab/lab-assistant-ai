@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -352,6 +352,7 @@ wheels = [
 name = "lab-assistant-ai"
 version = "0.1.0"
 source = { virtual = "." }
+default-groups = ["backend", "dev", "frontend", "rag"]
 
 [package.dev-dependencies]
 backend = [
@@ -365,6 +366,7 @@ dev = [
     { name = "ruff" },
 ]
 frontend = [
+    { name = "requests" },
     { name = "streamlit" },
 ]
 rag = [
@@ -388,7 +390,10 @@ dev = [
     { name = "pytest", specifier = ">=8.3" },
     { name = "ruff", specifier = ">=0.8" },
 ]
-frontend = [{ name = "streamlit", specifier = ">=1.40" }]
+frontend = [
+    { name = "requests", specifier = ">=2.34.2" },
+    { name = "streamlit", specifier = ">=1.40" },
+]
 rag = [
     { name = "ollama", specifier = ">=0.6.3" },
     { name = "pgvector", specifier = ">=0.5.1" },
