@@ -13,5 +13,7 @@ COPY frontend ./frontend
 RUN useradd --create-home appuser
 USER appuser
 
+WORKDIR /app/frontend
+
 EXPOSE 8501
-CMD ["/opt/venv/bin/streamlit", "run", "frontend/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+CMD ["/opt/venv/bin/streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]
