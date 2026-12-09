@@ -49,6 +49,10 @@ QUESTIONS = [
         "Question": "Where can I find Python resources?",
         "Answer": "Check the Library page.",
     },
+    {
+        "Question": "How can I connect Arduino to Raspberry Pi?",
+        "Answer": "",
+    },
 ]
 
 LIBRARY = [

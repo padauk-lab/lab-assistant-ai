@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: transparent;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 320px;
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="sphere"></canvas>
+
+<script>
+const canvas = document.getElementById("sphere");
+const ctx = canvas.getContext("2d");
+
+const TAU = Math.PI * 2;
+const COUNT = 1450;
+
+let time = 0.6;
+let lastTime = 0;
+
+let mouseX = 0;
+let mouseY = 0;
+let tiltX = 0;
+let tiltY = 0;
+
+function random(i) {
+    const n = Math.sin(i * 127.1 + 31.7) * 43758.5453;
+    return n - Math.floor(n);
+}
+
+// Create spherical particles
+const particles = Array.from({ length: COUNT }, (_, i) => {
+    const y = 1 - 2 * (i + 0.5) / COUNT;
+    const radius = Math.sqrt(1 - y * y);
+    const angle = i * 2.399963 + (random(i) - 0.5) * 0.1;
+
+    return {
+        x: radius * Math.cos(angle),
+        y: y,
+        z: radius * Math.sin(angle),
+        size: random(i + COUNT)
+    };
+});
+
+// Create network connections
+const connections = [];
+
+for (let i = 0; i < COUNT; i += 3) {
+    for (let j = i + 1; j < Math.min(COUNT, i + 100); j++) {
+
+        const a = particles[i];
+        const b = particles[j];
+
+        const distance = Math.hypot(
+            a.x - b.x,
+            a.y - b.y,
+            a.z - b.z
+        );
+
+        if (distance < 0.16 && random(i * 97 + j) > 0.45) {
+            connections.push([i, j]);
+        }
+    }
+}
+
+// Mouse interaction
+canvas.addEventListener("pointermove", event => {
+    const rect = canvas.getBoundingClientRect();
+
+    mouseX = (event.clientX - rect.left) / rect.width - 0.5;
+    mouseY = (event.clientY - rect.top) / rect.height - 0.5;
+});
+
+canvas.addEventListener("pointerleave", () => {
+    mouseX = 0;
+    mouseY = 0;
+});
+
+// Animation
+function animate(ms) {
+
+    const delta = lastTime
+        ? Math.min(0.05, (ms - lastTime) / 1000)
+        : 0;
+
+    lastTime = ms;
+    time += delta * 0.19;
+
+    tiltX += (mouseX - tiltX) * 0.035;
+    tiltY += (mouseY - tiltY) * 0.035;
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (
+        canvas.width !== Math.round(width * dpr) ||
+        canvas.height !== Math.round(height * dpr)
+    ) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const radius = Math.min(width, height) * 0.355;
+
+    const rotationY = time + tiltX * 0.8;
+    const rotationX = 0.2 + tiltY * 0.6;
+
+    // 3D projection
+    function project(x, y, z) {
+
+        const rx =
+            x * Math.cos(rotationY) -
+            z * Math.sin(rotationY);
+
+        const rz =
+            x * Math.sin(rotationY) +
+            z * Math.cos(rotationY);
+
+        const ry =
+            y * Math.cos(rotationX) -
+            rz * Math.sin(rotationX);
+
+        const depth =
+            y * Math.sin(rotationX) +
+            rz * Math.cos(rotationX);
+
+        const scale = 5 / (5 - depth);
+
+        return {
+            x: width / 2 + rx * radius * scale,
+            y: height / 2 + ry * radius * scale,
+            z: depth,
+            scale: scale,
+            colorX: rx
+        };
+    }
+
+    // Thin orbital rings
+    for (let k = 0; k < 3; k++) {
+
+        ctx.beginPath();
+
+        for (let i = 0; i <= 200; i++) {
+
+            const angle = i / 200 * TAU;
+            const r = 1.29;
+
+            const x = r * Math.cos(angle);
+            const y = r * Math.sin(angle) * 0.23;
+            const z = r * Math.sin(angle) * 0.97;
+
+            const tilt = k * Math.PI / 3 + 0.2;
+
+            const point = project(
+                x * Math.cos(tilt) - y * Math.sin(tilt),
+                x * Math.sin(tilt) + y * Math.cos(tilt),
+                z
+            );
+
+            if (i === 0) {
+                ctx.moveTo(point.x, point.y);
+            } else {
+                ctx.lineTo(point.x, point.y);
+            }
+        }
+
+        ctx.strokeStyle = "rgba(156, 173, 208, 0.23)";
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
+    }
+
+    const projected = particles.map(p => ({
+        ...project(p.x, p.y, p.z),
+        size: p.size
+    }));
+
+    // Network lines
+    for (const [i, j] of connections) {
+
+        const a = projected[i];
+        const b = projected[j];
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+
+        ctx.strokeStyle = "rgba(120, 150, 210, 0.35)";
+        ctx.lineWidth = 0.45;
+        ctx.stroke();
+    }
+
+    // Draw distant particles first
+    projected.sort((a, b) => a.z - b.z);
+
+    for (const p of projected) {
+
+        const hue = 185 + 78 * (p.colorX + 1) / 2;
+        const saturation = 75 + p.size * 20;
+        const lightness = 42 + p.size * 15;
+
+        const opacity = Math.min(
+             1,
+             Math.max(
+                0.15,
+                0.35 + p.z * 0.24 + p.size * 0.25
+     )
+  );
+
+        const size =
+            (0.28 + p.size * p.size * 1.1) * p.scale;
+
+        ctx.beginPath();
+
+        ctx.fillStyle =
+            `hsla(${hue}, ${saturation}%, ${lightness}%, ${opacity})`;
+
+        ctx.arc(p.x, p.y, size, 0, TAU);
+        ctx.fill();
+    }
+
+    requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
