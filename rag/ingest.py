@@ -15,27 +15,57 @@ CHUNK_SIZE = 500
 CHUNK_OVERLAP = 50
 TEXT_SUFFIXES = {".txt", ".md"}
 
+SENTENCE_END = re.compile(r"(?<=[。！？])|(?<=[.!?])\s+|\n\s*\n")
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split text into sentences, keeping the 。 or . at the end of each one."""
+    parts = SENTENCE_END.split(text)
+    return [re.sub(r"\s+", " ", p).strip() for p in parts if p and p.strip()]
+
+
+def hard_cut(text: str, size: int, overlap: int) -> list[str]:
+    """Old method: cut every `size` characters, with `overlap` characters shared."""
+    step = size - overlap
+    pieces = []
+    for start in range(0, len(text), step):
+        pieces.append(text[start : start + size])
+        if start + size >= len(text):
+            break
+    return pieces
+
 
 def chunk_text(text: str, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:
-    """Split text into pieces of at most `size` characters.
+    """Split text into chunks of whole sentences, each at most `size` characters.
 
-    Each piece starts `size - overlap` characters after the previous one, so neighbours
-    share `overlap` characters and a sentence cut at a border still appears whole in one.
-    Runs of whitespace are collapsed first.
+    Each new chunk starts with the last sentence of the previous one (if it fits),
+    so a question about that sentence finds full context in either chunk.
+    A sentence longer than `size` is cut every `size` characters instead.
     """
     if size <= 0:
         raise ValueError("size must be positive")
     if not 0 <= overlap < size:
         raise ValueError("overlap must be at least 0 and smaller than size")
-    text = re.sub(r"\s+", " ", text).strip()
-    if not text:
-        return []
-    step = size - overlap
+
+    # 1. Sentences, with any too-long sentence cut into smaller pieces.
+    pieces = []
+    for sentence in split_sentences(text):
+        if len(sentence) > size:
+            pieces.extend(hard_cut(sentence, size, overlap))
+        else:
+            pieces.append(sentence)
+
+    # 2. Pack pieces into chunks.
     chunks = []
-    for start in range(0, len(text), step):
-        chunks.append(text[start : start + size])
-        if start + size >= len(text):
-            break
+    current = []  # the pieces in the box we are filling now
+    for piece in pieces:
+        if current and len(" ".join([*current, piece])) > size:
+            chunks.append(" ".join(current))  # box is full: close it
+            last = current[-1]
+            current = [last] if len(last) + 1 + len(piece) <= size else []  # overlap
+        current.append(piece)
+    if current:
+        chunks.append(" ".join(current))  # don't forget the last box
     return chunks
 
 
