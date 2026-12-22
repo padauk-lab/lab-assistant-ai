@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from rag import config
-from rag.ingest import chunk_file, chunk_text, ingest_file, load_pages
+from rag.ingest import chunk_file, chunk_text, ingest_file, load_pages, split_sentences
 
 FAKE_TXT = Path(__file__).with_name("fake_lab_rules.txt")
 
@@ -138,3 +138,55 @@ def test_ingest_replaces_old_chunks_and_stores_vectors(monkeypatch):
     source, page, index, text, vector = rows[0]
     assert (source, page, index) == ("fake_lab_rules.txt", None, 0)
     assert len(vector) == config.EMBED_DIMENSIONS
+
+
+# --- Sentence-aware chunking (fake Japanese lab rules) ---
+
+FAKE_JA = (
+    "研究室のミーティングは毎週月曜日の10時から始まります。"
+    "遅れる場合は先生にメールしてください。"
+    "3Dプリンターを使う前に、必ず予約表に名前を書いてください。"
+)
+
+
+def test_split_sentences_japanese():
+    assert split_sentences(FAKE_JA) == [
+        "研究室のミーティングは毎週月曜日の10時から始まります。",
+        "遅れる場合は先生にメールしてください。",
+        "3Dプリンターを使う前に、必ず予約表に名前を書いてください。",
+    ]
+
+
+def test_split_sentences_english_keeps_decimals():
+    assert split_sentences("The fee is 3.5 yen. Bring a pen!\n\nNew part") == [
+        "The fee is 3.5 yen.",
+        "Bring a pen!",
+        "New part",
+    ]
+
+
+def test_chunks_end_on_whole_sentences():
+    chunks = chunk_text(FAKE_JA, size=60, overlap=5)
+    assert len(chunks) == 2
+    assert all(c.endswith("。") for c in chunks)
+    assert all(len(c) <= 60 for c in chunks)
+
+
+def test_next_chunk_starts_with_last_sentence():
+    first, second = chunk_text(FAKE_JA, size=60, overlap=5)
+    assert first.endswith("遅れる場合は先生にメールしてください。")
+    assert second.startswith("遅れる場合は先生にメールしてください。")
+
+
+def test_very_long_sentence_is_hard_cut():
+    long_sentence = "あ" * 130 + "。"
+    chunks = chunk_text(long_sentence, size=50, overlap=10)
+    assert len(chunks) > 1
+    assert all(len(c) <= 50 for c in chunks)
+
+
+def test_split_sentences_japanese_question():
+    assert split_sentences("予約は必要ですか？はい、必要です。") == [
+        "予約は必要ですか？",
+        "はい、必要です。",
+    ]

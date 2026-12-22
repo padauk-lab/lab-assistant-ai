@@ -6,9 +6,12 @@ Retrieval: turns school guidelines, policies, timetables and library PDFs into s
 
 ## How it works
 
-1. **Ingest** (`ingest.py`): reads a `.pdf`, `.txt` or `.md` file page by page and splits it into
-   chunks of 500 characters with 50 characters of overlap. Each chunk keeps its source file name
-   and page number.
+1. **Ingest** (`ingest.py`): reads a `.pdf`, `.txt` or `.md` file page by page and splits each page
+   into sentences (at `。！？`, at `.!?` followed by a space, and at blank lines). Whole sentences
+   are packed into chunks of up to 500 characters, and each chunk starts with the last sentence of
+   the previous one, so no chunk ends mid-sentence. A sentence longer than 500 characters (for
+   example a table) is cut every 500 characters with 50 characters of overlap. Each chunk keeps its
+   source file name and page number.
 2. **Embed** (`embed.py`): turns each chunk into a 1024-number vector with the local Ollama model
    **`bge-m3`**. Nothing leaves your machine.
 3. **Store** (`db.py`, `schema.sql`): saves chunks, metadata and vectors in the `rag_chunks` table
