@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="150" height="48"
+     viewBox="0 0 150 48">
+
+  <text x="2" y="24"
+        font-family="Arial, sans-serif"
+        font-size="25"
+        font-weight="700"
+        fill="#14243A">LAB.AI</text>
+
+  <text x="2" y="42"
+        font-family="Arial, sans-serif"
+        font-size="12"
+        fill="#64748B">IoMT Workspace</text>
+
+</svg>
