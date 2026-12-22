@@ -173,7 +173,7 @@ Optional filters: `student_id`, and `since` (a time, returns updates from then o
 
 ### POST /progress
 
-Always adds a new row, so history is kept. Returns the progress object. `stage` is `research`, `development` or `testing`. `struggle` is optional.
+Always adds a new row, so history is kept. Returns the progress object. `stage` is `planning`, `research`, `development`, `testing`, `writing` or `done`. `struggle` is optional.
 
 A student:
 

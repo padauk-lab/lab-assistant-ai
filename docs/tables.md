@@ -71,7 +71,7 @@ The history. Every update is a new row, and rows are never edited. To fix a mist
 |--------|------|-------|---------------|
 | `id` | BIGSERIAL | Primary key | No |
 | `student_id` | BIGINT | Required, foreign key to `students.id`, `ON DELETE CASCADE` | Yes |
-| `stage` | TEXT | Required: `research`, `development` or `testing` | Yes |
+| `stage` | TEXT | Required: `planning`, `research`, `development`, `testing`, `writing` or `done` | Yes |
 | `note` | TEXT | Required, not empty | Yes |
 | `struggle` | TEXT | Optional. Only the student can write it | Yes, sensitive |
 | `entered_by` | TEXT | Required: `student` or `professor` (for lab meeting notes) | No |
